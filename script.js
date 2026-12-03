@@ -13,6 +13,7 @@ const loginMessage = document.getElementById("loginMessage");
 const adminPanel = document.getElementById("adminPanel");
 const addBookSection = document.getElementById("addBookSection");
 const addUserSection = document.getElementById("addUserSection");
+const usersSection = document.getElementById("usersSection");
 const logoutButton = document.getElementById("logoutButton");
 
 const bookList = document.getElementById("bookList");
@@ -40,6 +41,10 @@ async function checkAdmin() {
     adminPanel.style.display = isAdmin ? "block" : "none";
     addBookSection.style.display = isAdmin ? "block" : "none";
     addUserSection.style.display = isAdmin ? "block" : "none";
+
+    if (usersSection) {
+        usersSection.style.display = isAdmin ? "block" : "none";
+    }
 
     return isAdmin;
 }
@@ -142,15 +147,12 @@ async function displayBooks() {
         const isbn = document.createElement("p");
         isbn.textContent = "ISBN: " + (book.isbn || "Nav norādīts");
 
-        // LASĪT GRĀMATU
         const readButton = document.createElement("button");
         readButton.textContent = "Lasīt grāmatu";
-
         readButton.addEventListener("click", function() {
             openBook(book);
         });
 
-        // LASĪT APRAKSTU
         const descriptionButton = document.createElement("button");
         descriptionButton.textContent = "Lasīt aprakstu";
 
@@ -177,11 +179,9 @@ async function displayBooks() {
         card.appendChild(descriptionButton);
         card.appendChild(description);
 
-        // ADMINISTRATORA POGAS
         if (isAdmin) {
             const editButton = document.createElement("button");
             editButton.textContent = "Rediģēt";
-
             editButton.addEventListener("click", function() {
                 editBook(book);
             });
@@ -189,7 +189,6 @@ async function displayBooks() {
             const deleteButton = document.createElement("button");
             deleteButton.textContent = "Dzēst";
             deleteButton.className = "delete-button";
-
             deleteButton.addEventListener("click", function() {
                 deleteBook(book.id);
             });
@@ -215,7 +214,6 @@ function openBook(book) {
     const closeButton = document.createElement("button");
     closeButton.textContent = "Aizvērt";
     closeButton.className = "delete-button";
-
     closeButton.addEventListener("click", function() {
         reader.remove();
     });
@@ -407,6 +405,12 @@ userForm.addEventListener("submit", async function(event) {
 async function displayUsers() {
     const isAdmin = await checkAdmin();
 
+    if (!isAdmin) {
+        userList.innerHTML = "";
+        userCount.textContent = "0";
+        return;
+    }
+
     const { data: users, error } = await db
         .from("users")
         .select("*")
@@ -433,19 +437,15 @@ async function displayUsers() {
         div.appendChild(name);
         div.appendChild(email);
 
-        // DZĒST POGU REDZ TIKAI ADMINISTRATORS
-        if (isAdmin) {
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Dzēst lietotāju";
-            deleteButton.className = "delete-button";
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Dzēst lietotāju";
+        deleteButton.className = "delete-button";
 
-            deleteButton.addEventListener("click", function() {
-                deleteUser(user.id, user.name);
-            });
+        deleteButton.addEventListener("click", function() {
+            deleteUser(user.id, user.name);
+        });
 
-            div.appendChild(deleteButton);
-        }
-
+        div.appendChild(deleteButton);
         userList.appendChild(div);
     });
 }
@@ -457,11 +457,9 @@ async function deleteUser(id, name) {
         return;
     }
 
-    const confirmation = confirm(
-        "Vai tiešām vēlies dzēst lietotāju " + name + "?"
-    );
-
-    if (!confirmation) return;
+    if (!confirm("Vai tiešām vēlies dzēst lietotāju " + name + "?")) {
+        return;
+    }
 
     const { error } = await db
         .from("users")
@@ -486,4 +484,3 @@ async function startApp() {
 
 // SĀKT BIBLIOTĒKU
 startApp();
-
