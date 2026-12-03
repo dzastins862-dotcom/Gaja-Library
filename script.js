@@ -4,7 +4,76 @@ const SUPABASE_KEY = "sb_publishable_XzRtN-NP2UpR7RUZC4yGFA_1YQ_ludo";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-console.log("Mana bibliotēka darbojas!");
+// ADMINISTRATORA PIESLĒGŠANĀS
+
+const loginForm = document.getElementById("loginForm");
+const loginSection = document.getElementById("loginSection");
+const loginMessage = document.getElementById("loginMessage");
+
+const adminPanel = document.getElementById("adminPanel");
+const addBookSection = document.getElementById("addBookSection");
+const addUserSection = document.getElementById("addUserSection");
+const logoutButton = document.getElementById("logoutButton");
+
+// Pārbaudīt administratora pieslēgšanos
+async function checkAdmin() {
+    const { data: { session }, error } =
+        await db.auth.getSession();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const loggedIn = !!session;
+
+    loginSection.style.display = loggedIn ? "none" : "block";
+    adminPanel.style.display = loggedIn ? "block" : "none";
+    addBookSection.style.display = loggedIn ? "block" : "none";
+    addUserSection.style.display = loggedIn ? "block" : "none";
+
+    console.log("Administratora statuss:", loggedIn);
+}
+
+// Pieslēgties
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const { error } = await db.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        loginMessage.textContent = "Kļūda: " + error.message;
+        return;
+    }
+
+    loginMessage.textContent = "Veiksmīgi pieslēdzies!";
+
+    loginForm.reset();
+
+    await checkAdmin();
+});
+
+// Iziet no konta
+logoutButton.addEventListener("click", async function() {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        alert("Neizdevās iziet: " + error.message);
+        return;
+    }
+
+    await checkAdmin();
+});
+
+// Pārbaudīt kontu, atverot vietni
+checkAdmin();
+
 
 const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
