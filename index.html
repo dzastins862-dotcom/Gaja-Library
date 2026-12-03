@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="lv">
 <head>
@@ -21,19 +22,11 @@
             <h2>Administratora pieslēgšanās</h2>
 
             <form id="loginForm">
-                <input
-                    type="email"
-                    id="loginEmail"
-                    placeholder="Administratora e-pasts"
-                    required
-                >
+                <input type="email" id="loginEmail"
+                    placeholder="Administratora e-pasts" required>
 
-                <input
-                    type="password"
-                    id="loginPassword"
-                    placeholder="Parole"
-                    required
-                >
+                <input type="password" id="loginPassword"
+                    placeholder="Parole" required>
 
                 <button type="submit">Pieslēgties</button>
             </form>
@@ -101,16 +94,28 @@
             <div id="userList"></div>
         </section>
 
-        <!-- GRĀMATU SARAKSTS -->
+        <!-- GRĀMATU MEKLĒTĀJS -->
         <section>
-            <h2>Grāmatu saraksts</h2>
+            <h2>Grāmatu meklētājs</h2>
 
-            <input type="text" id="search"
-                placeholder="Meklēt grāmatu...">
+            <p>
+                Meklē grāmatas pēc nosaukuma, autora vai ISBN.
+            </p>
+
+            <input
+                type="search"
+                id="search"
+                placeholder="Ieraksti grāmatas nosaukumu, autoru vai ISBN..."
+                autocomplete="off"
+            >
 
             <p>Grāmatu skaits: <span id="bookCount">0</span></p>
 
             <div id="bookList"></div>
+
+            <p id="noResults" style="display: none;">
+                Diemžēl neviena grāmata netika atrasta.
+            </p>
         </section>
 
     </main>
@@ -124,6 +129,3 @@
 
 </body>
 </html>
-
-
-
