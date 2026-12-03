@@ -59,13 +59,7 @@ async function displayBooks() {
         editButton.textContent = "Rediģēt";
 
         editButton.addEventListener("click", function() {
-            editBook(
-                book.id,
-                book.title,
-                book.author,
-                book.isbn,
-                book.cover_url
-            );
+            editBook(book.id, book.title, book.author, book.isbn, book.cover_url);
         });
 
         const deleteButton = document.createElement("button");
@@ -90,7 +84,7 @@ async function displayBooks() {
     searchBooks();
 }
 
-// PIEVIENOT GRĀMATU AR VĀKA ATTĒLU
+// PIEVIENOT GRĀMATU
 bookForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -99,23 +93,29 @@ bookForm.addEventListener("submit", async function(event) {
     const isbn = document.getElementById("isbn").value.trim();
     const coverUrl = document.getElementById("coverUrl").value.trim();
 
+    // PĀRBAUDE
+    console.log("Ievadītā vāka adrese:", coverUrl);
+
     if (title === "" || author === "") {
         alert("Ievadi grāmatas nosaukumu un autoru!");
         return;
     }
 
-    const { error } = await db
+    const { data, error } = await db
         .from("books")
         .insert([{
             title: title,
             author: author,
             isbn: isbn,
-            cover_url: coverUrl
-        }]);
+            cover_url: coverUrl || null
+        }])
+        .select();
 
     if (error) {
         alert("Kļūda: " + error.message);
+        console.log("Saglabāšanas kļūda:", error);
     } else {
+        console.log("Saglabātā grāmata:", data);
         alert("Grāmata pievienota!");
         bookForm.reset();
         displayBooks();
@@ -158,7 +158,7 @@ async function editBook(id, oldTitle, oldAuthor, oldIsbn, oldCoverUrl) {
             title: newTitle.trim(),
             author: newAuthor.trim(),
             isbn: newIsbn.trim(),
-            cover_url: newCoverUrl.trim()
+            cover_url: newCoverUrl.trim() || null
         })
         .eq("id", id);
 
