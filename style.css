@@ -50,6 +50,18 @@ input {
     font-size: 15px;
 }
 
+/* APRAKSTA IEVADE */
+textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    resize: vertical;
+}
+
 button {
     background: #243b55;
     color: white;
@@ -146,10 +158,24 @@ footer {
     font-size: 19px;
 }
 
+/* GRĀMATU TEKSTS */
+
 .book-card p {
+    color: #333;
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: left;
+    overflow-wrap: anywhere;
     margin: 8px 0;
-    color: #555;
-    line-height: 1.5;
+}
+
+/* GRĀMATAS APRAKSTS */
+
+.book-card p:nth-of-type(3) {
+    background: #f0f2f5;
+    padding: 12px;
+    border-radius: 8px;
+    min-height: 60px;
 }
 
 .book-card button {
