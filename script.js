@@ -19,7 +19,6 @@ const registerMessage = document.getElementById("registerMessage");
 
 const adminPanel = document.getElementById("adminPanel");
 const addBookSection = document.getElementById("addBookSection");
-const addUserSection = document.getElementById("addUserSection");
 const usersSection = document.getElementById("usersSection");
 const librarySection = document.getElementById("librarySection");
 const logoutButton = document.getElementById("logoutButton");
@@ -29,7 +28,6 @@ const bookCount = document.getElementById("bookCount");
 const bookForm = document.getElementById("bookForm");
 const search = document.getElementById("search");
 
-const userForm = document.getElementById("userForm");
 const userList = document.getElementById("userList");
 const userCount = document.getElementById("userCount");
 
@@ -62,7 +60,6 @@ async function checkAdmin() {
     }
 
     addBookSection.style.display = isAdmin ? "block" : "none";
-    addUserSection.style.display = isAdmin ? "block" : "none";
 
     if (usersSection) {
         usersSection.style.display = isAdmin ? "block" : "none";
@@ -449,42 +446,7 @@ function searchBooks() {
 
 search.addEventListener("input", searchBooks);
 
-// PIEVIENOT LIETOTĀJU (ADMINISTRATORAM)
-userForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    if (!await checkAdmin()) {
-        alert("Tev nav administratora tiesību!");
-        return;
-    }
-
-    const name = document.getElementById("userName").value.trim();
-    const email = document.getElementById("userEmail").value.trim();
-
-    if (!name || !email) {
-        alert("Ievadi vārdu un e-pastu!");
-        return;
-    }
-
-    const { error } = await db
-        .from("users")
-        .insert([{ name, email }]);
-
-    if (error) {
-        if (error.code === "23505") {
-            alert("Šāds e-pasts jau ir reģistrēts!");
-        } else {
-            alert("Kļūda: " + error.message);
-        }
-        return;
-    }
-
-    alert("Lietotājs pievienots!");
-    userForm.reset();
-    await displayUsers();
-});
-
-// PARĀDĪT LIETOTĀJUS
+// PARĀDĪT REĢISTRĒTOS LIETOTĀJUS
 async function displayUsers() {
     const isAdmin = await checkAdmin();
 
@@ -496,8 +458,9 @@ async function displayUsers() {
 
     const { data: users, error } = await db
         .from("users")
-        .select("*")
-        .order("id", { ascending: true });
+        .select("id, auth_user_id, name, email, created_at")
+        .not("auth_user_id", "is", null)
+        .order("created_at", { ascending: false });
 
     if (error) {
         console.error("Neizdevās ielādēt lietotājus:", error);
@@ -508,54 +471,36 @@ async function displayUsers() {
     userList.innerHTML = "";
     userCount.textContent = users.length;
 
+    if (users.length === 0) {
+        userList.textContent = "Pagaidām nav reģistrētu lietotāju.";
+        return;
+    }
+
     users.forEach(function(user) {
         const div = document.createElement("div");
+        div.className = "user-card";
 
         const name = document.createElement("h3");
-        name.textContent = user.name;
+        name.textContent = user.name || "Vārds nav norādīts";
 
         const email = document.createElement("p");
         email.textContent = "E-pasts: " + user.email;
 
+        const date = document.createElement("p");
+
+        if (user.created_at) {
+            date.textContent = "Reģistrācijas datums: " +
+                new Date(user.created_at).toLocaleString("lv-LV");
+        } else {
+            date.textContent = "Reģistrācijas datums nav norādīts";
+        }
+
         div.appendChild(name);
         div.appendChild(email);
+        div.appendChild(date);
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Dzēst lietotāju";
-        deleteButton.className = "delete-button";
-
-        deleteButton.addEventListener("click", function() {
-            deleteUser(user.id, user.name);
-        });
-
-        div.appendChild(deleteButton);
         userList.appendChild(div);
     });
-}
-
-// DZĒST LIETOTĀJU
-async function deleteUser(id, name) {
-    if (!await checkAdmin()) {
-        alert("Tev nav administratora tiesību!");
-        return;
-    }
-
-    if (!confirm("Vai tiešām vēlies dzēst lietotāju " + name + "?")) {
-        return;
-    }
-
-    const { error } = await db
-        .from("users")
-        .delete()
-        .eq("id", id);
-
-    if (error) {
-        alert("Neizdevās dzēst lietotāju: " + error.message);
-        return;
-    }
-
-    alert("Lietotājs veiksmīgi izdzēsts!");
-    await displayUsers();
 }
 
 // IELĀDĒT DATUS
