@@ -1,9 +1,10 @@
 
-
 const SUPABASE_URL = "https://qhfwxsizigcqltgahsaw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XzRtN-NP2UpR7RUZC4yGFA_1YQ_ludo";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+console.log("Mana bibliotēka darbojas!");
 
 const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
@@ -22,6 +23,7 @@ async function displayBooks() {
         .order("id", { ascending: true });
 
     if (error) {
+        console.error("Neizdevās ielādēt grāmatas:", error);
         alert("Neizdevās ielādēt grāmatas: " + error.message);
         return;
     }
@@ -158,7 +160,8 @@ bookForm.addEventListener("submit", async function(event) {
     const isbn = document.getElementById("isbn").value.trim();
     const coverUrl = document.getElementById("coverUrl").value.trim();
     const description = document.getElementById("description").value.trim();
-    const content = document.getElementById("content").value.trim();
+    const contentField = document.getElementById("content");
+    const content = contentField ? contentField.value.trim() : "";
 
     if (title === "" || author === "") {
         alert("Ievadi grāmatas nosaukumu un autoru!");
@@ -178,7 +181,7 @@ bookForm.addEventListener("submit", async function(event) {
 
     if (error) {
         alert("Kļūda: " + error.message);
-        console.log(error);
+        console.error(error);
     } else {
         alert("Grāmata pievienota!");
         bookForm.reset();
@@ -293,6 +296,7 @@ async function displayUsers() {
         .order("id", { ascending: true });
 
     if (error) {
+        console.error("Neizdevās ielādēt lietotājus:", error);
         alert("Neizdevās ielādēt lietotājus: " + error.message);
         return;
     }
@@ -318,3 +322,4 @@ async function displayUsers() {
 // IELĀDĒT DATUS
 displayBooks();
 displayUsers();
+
