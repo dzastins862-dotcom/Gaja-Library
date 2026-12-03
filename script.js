@@ -4,8 +4,9 @@ const SUPABASE_KEY = "sb_publishable_XzRtN-NP2UpR7RUZC4yGFA_1YQ_ludo";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// ADMINISTRATORA PIESLĒGŠANĀS
+const ADMIN_USER_ID = "5daebb75-1636-4062-a51e-aaf154bc1c64";
 
+// ADMINISTRATORA ELEMENTI
 const loginForm = document.getElementById("loginForm");
 const loginSection = document.getElementById("loginSection");
 const loginMessage = document.getElementById("loginMessage");
@@ -15,27 +16,29 @@ const addBookSection = document.getElementById("addBookSection");
 const addUserSection = document.getElementById("addUserSection");
 const logoutButton = document.getElementById("logoutButton");
 
-// Pārbaudīt administratora pieslēgšanos
+// PĀRBAUDĪT ADMINISTRATORU
 async function checkAdmin() {
     const { data: { session }, error } =
         await db.auth.getSession();
 
     if (error) {
         console.error(error);
-        return;
+        return false;
     }
 
-    const loggedIn = !!session;
+    const isAdmin = session?.user?.id === ADMIN_USER_ID;
 
-    loginSection.style.display = loggedIn ? "none" : "block";
-    adminPanel.style.display = loggedIn ? "block" : "none";
-    addBookSection.style.display = loggedIn ? "block" : "none";
-    addUserSection.style.display = loggedIn ? "block" : "none";
+    loginSection.style.display = isAdmin ? "none" : "block";
+    adminPanel.style.display = isAdmin ? "block" : "none";
+    addBookSection.style.display = isAdmin ? "block" : "none";
+    addUserSection.style.display = isAdmin ? "block" : "none";
 
-    console.log("Administratora statuss:", loggedIn);
+    console.log("Vai administrators pieslēdzies:", isAdmin);
+
+    return isAdmin;
 }
 
-// Pieslēgties
+// PIESLĒGTIES
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -52,14 +55,21 @@ loginForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    loginMessage.textContent = "Veiksmīgi pieslēdzies!";
-
     loginForm.reset();
 
-    await checkAdmin();
+    const isAdmin = await checkAdmin();
+
+    if (isAdmin) {
+        loginMessage.textContent = "";
+        await displayBooks();
+    } else {
+        await db.auth.signOut();
+        loginMessage.textContent = "Šim kontam nav administratora tiesību.";
+        await checkAdmin();
+    }
 });
 
-// Iziet no konta
+// IZRAKSTĪTIES
 logoutButton.addEventListener("click", async function() {
     const { error } = await db.auth.signOut();
 
@@ -69,12 +79,18 @@ logoutButton.addEventListener("click", async function() {
     }
 
     await checkAdmin();
+    await displayBooks();
 });
 
-// Pārbaudīt kontu, atverot vietni
-checkAdmin();
+// PĀRBAUDĪT SESIJU
+db.auth.onAuthStateChange(function() {
+    setTimeout(async function() {
+        await checkAdmin();
+        await displayBooks();
+    }, 0);
+});
 
-
+// HTML ELEMENTI
 const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
 const bookForm = document.getElementById("bookForm");
@@ -86,6 +102,9 @@ const userCount = document.getElementById("userCount");
 
 // PARĀDĪT GRĀMATAS
 async function displayBooks() {
+    const { data: { session } } = await db.auth.getSession();
+    const isAdmin = session?.user?.id === ADMIN_USER_ID;
+
     const { data: books, error } = await db
         .from("books")
         .select("*")
@@ -151,7 +170,7 @@ async function displayBooks() {
             }
         });
 
-        // REDIĢĒŠANA
+        // REDIĢĒT
         const editButton = document.createElement("button");
         editButton.textContent = "Rediģēt";
 
@@ -159,7 +178,7 @@ async function displayBooks() {
             editBook(book);
         });
 
-        // DZĒŠANA
+        // DZĒST
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Dzēst";
         deleteButton.className = "delete-button";
@@ -176,8 +195,12 @@ async function displayBooks() {
         card.appendChild(readButton);
         card.appendChild(descriptionButton);
         card.appendChild(description);
-        card.appendChild(editButton);
-        card.appendChild(deleteButton);
+
+        // ADMINISTRATORA POGAS
+        if (isAdmin) {
+            card.appendChild(editButton);
+            card.appendChild(deleteButton);
+        }
 
         bookList.appendChild(card);
     });
@@ -185,7 +208,7 @@ async function displayBooks() {
     searchBooks();
 }
 
-// ATVĒRT GRĀMATAS LASĪŠANAS LOGU
+// ATVĒRT GRĀMATU
 function openBook(book) {
     const reader = document.createElement("div");
     reader.className = "reader-overlay";
@@ -209,7 +232,8 @@ function openBook(book) {
 
     const bookContent = document.createElement("div");
     bookContent.className = "reader-content";
-    bookContent.textContent = book.content || "Šai grāmatai vēl nav pievienots pilns teksts.";
+    bookContent.textContent =
+        book.content || "Šai grāmatai vēl nav pievienots pilns teksts.";
 
     readerWindow.appendChild(closeButton);
     readerWindow.appendChild(bookTitle);
@@ -223,6 +247,11 @@ function openBook(book) {
 // PIEVIENOT GRĀMATU
 bookForm.addEventListener("submit", async function(event) {
     event.preventDefault();
+
+    if (!await checkAdmin()) {
+        alert("Tev nav administratora tiesību!");
+        return;
+    }
 
     const title = document.getElementById("title").value.trim();
     const author = document.getElementById("author").value.trim();
@@ -260,6 +289,11 @@ bookForm.addEventListener("submit", async function(event) {
 
 // DZĒST GRĀMATU
 async function deleteBook(id) {
+    if (!await checkAdmin()) {
+        alert("Tev nav administratora tiesību!");
+        return;
+    }
+
     if (!confirm("Vai tiešām vēlies dzēst šo grāmatu?")) return;
 
     const { error } = await db
@@ -276,6 +310,11 @@ async function deleteBook(id) {
 
 // REDIĢĒT GRĀMATU
 async function editBook(book) {
+    if (!await checkAdmin()) {
+        alert("Tev nav administratora tiesību!");
+        return;
+    }
+
     const newTitle = prompt("Jaunais nosaukums:", book.title);
     if (newTitle === null || newTitle.trim() === "") return;
 
@@ -330,6 +369,11 @@ search.addEventListener("input", searchBooks);
 // PIEVIENOT LIETOTĀJU
 userForm.addEventListener("submit", async function(event) {
     event.preventDefault();
+
+    if (!await checkAdmin()) {
+        alert("Tev nav administratora tiesību!");
+        return;
+    }
 
     const name = document.getElementById("userName").value.trim();
     const email = document.getElementById("userEmail").value.trim();
@@ -389,6 +433,12 @@ async function displayUsers() {
 }
 
 // IELĀDĒT DATUS
-displayBooks();
-displayUsers();
+async function startApp() {
+    await checkAdmin();
+    await displayBooks();
+    await displayUsers();
+}
+
+startApp();
+
 
