@@ -67,6 +67,7 @@ loginForm.addEventListener("submit", async function(event) {
         loginMessage.textContent = "";
         loginForm.reset();
         await displayBooks();
+        await displayUsers();
     } else {
         await db.auth.signOut();
         loginMessage.textContent = "Šim kontam nav administratora tiesību.";
@@ -85,6 +86,7 @@ logoutButton.addEventListener("click", async function() {
 
     await checkAdmin();
     await displayBooks();
+    await displayUsers();
 });
 
 // PĀRBAUDĪT SESIJU
@@ -92,6 +94,7 @@ db.auth.onAuthStateChange(function() {
     setTimeout(async function() {
         await checkAdmin();
         await displayBooks();
+        await displayUsers();
     }, 0);
 });
 
@@ -402,6 +405,8 @@ userForm.addEventListener("submit", async function(event) {
 
 // PARĀDĪT LIETOTĀJUS
 async function displayUsers() {
+    const isAdmin = await checkAdmin();
+
     const { data: users, error } = await db
         .from("users")
         .select("*")
@@ -427,8 +432,49 @@ async function displayUsers() {
 
         div.appendChild(name);
         div.appendChild(email);
+
+        // DZĒST POGU REDZ TIKAI ADMINISTRATORS
+        if (isAdmin) {
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Dzēst lietotāju";
+            deleteButton.className = "delete-button";
+
+            deleteButton.addEventListener("click", function() {
+                deleteUser(user.id, user.name);
+            });
+
+            div.appendChild(deleteButton);
+        }
+
         userList.appendChild(div);
     });
+}
+
+// DZĒST LIETOTĀJU
+async function deleteUser(id, name) {
+    if (!await checkAdmin()) {
+        alert("Tev nav administratora tiesību!");
+        return;
+    }
+
+    const confirmation = confirm(
+        "Vai tiešām vēlies dzēst lietotāju " + name + "?"
+    );
+
+    if (!confirmation) return;
+
+    const { error } = await db
+        .from("users")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert("Neizdevās dzēst lietotāju: " + error.message);
+        return;
+    }
+
+    alert("Lietotājs veiksmīgi izdzēsts!");
+    await displayUsers();
 }
 
 // IELĀDĒT DATUS
@@ -440,9 +486,4 @@ async function startApp() {
 
 // SĀKT BIBLIOTĒKU
 startApp();
-
-
-// IELĀDĒT DATUS
-displayBooks();
-displayUsers();
 
