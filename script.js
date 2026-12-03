@@ -49,12 +49,30 @@ async function displayBooks() {
         const genre = document.createElement("p");
         genre.textContent = "Žanrs: " + (book.genre || "Nav norādīts");
 
+        // GRĀMATAS APRAKSTS
         const description = document.createElement("p");
         description.textContent = book.description || "Apraksts nav pievienots.";
+        description.className = "book-description";
+        description.style.display = "none";
+
+        // LASĪT APRAKSTU POGA
+        const readButton = document.createElement("button");
+        readButton.textContent = "Lasīt aprakstu";
+
+        readButton.addEventListener("click", function() {
+            if (description.style.display === "none") {
+                description.style.display = "block";
+                readButton.textContent = "Aizvērt aprakstu";
+            } else {
+                description.style.display = "none";
+                readButton.textContent = "Lasīt aprakstu";
+            }
+        });
 
         const isbn = document.createElement("p");
         isbn.textContent = "ISBN: " + (book.isbn || "Nav norādīts");
 
+        // REDIĢĒŠANAS POGA
         const editButton = document.createElement("button");
         editButton.textContent = "Rediģēt";
 
@@ -69,8 +87,10 @@ async function displayBooks() {
             );
         });
 
+        // DZĒŠANAS POGA
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Dzēst";
+        deleteButton.className = "delete-button";
 
         deleteButton.addEventListener("click", function() {
             deleteBook(book.id);
@@ -80,8 +100,9 @@ async function displayBooks() {
         card.appendChild(title);
         card.appendChild(author);
         card.appendChild(genre);
-        card.appendChild(description);
         card.appendChild(isbn);
+        card.appendChild(readButton);
+        card.appendChild(description);
         card.appendChild(editButton);
         card.appendChild(deleteButton);
 
@@ -100,9 +121,6 @@ bookForm.addEventListener("submit", async function(event) {
     const isbn = document.getElementById("isbn").value.trim();
     const coverUrl = document.getElementById("coverUrl").value.trim();
     const description = document.getElementById("description").value.trim();
-
-    console.log("Ievadītā vāka adrese:", coverUrl);
-    console.log("Ievadītais apraksts:", description);
 
     if (title === "" || author === "") {
         alert("Ievadi grāmatas nosaukumu un autoru!");
@@ -124,7 +142,6 @@ bookForm.addEventListener("submit", async function(event) {
         alert("Kļūda: " + error.message);
         console.log("Saglabāšanas kļūda:", error);
     } else {
-        console.log("Saglabātā grāmata:", data);
         alert("Grāmata pievienota!");
         bookForm.reset();
         displayBooks();
@@ -259,3 +276,4 @@ async function displayUsers() {
 // IELĀDĒT DATUS
 displayBooks();
 displayUsers();
+
