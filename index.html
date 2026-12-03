@@ -16,7 +16,40 @@
 
     <main>
 
-        <section>
+        <!-- ADMINISTRATORA PIESLĒGŠANĀS -->
+        <section id="loginSection">
+            <h2>Administratora pieslēgšanās</h2>
+
+            <form id="loginForm">
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Administratora e-pasts"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Parole"
+                    required
+                >
+
+                <button type="submit">Pieslēgties</button>
+            </form>
+
+            <p id="loginMessage"></p>
+        </section>
+
+        <!-- ADMINISTRATORA PANELIS -->
+        <section id="adminPanel" style="display: none;">
+            <h2>Administratora panelis</h2>
+            <p>Tu esi pieslēdzies kā administrators.</p>
+            <button type="button" id="logoutButton">Iziet</button>
+        </section>
+
+        <!-- PIEVIENOT GRĀMATU -->
+        <section id="addBookSection" style="display: none;">
             <h2>Pievienot grāmatu</h2>
 
             <form id="bookForm">
@@ -36,7 +69,6 @@
                     placeholder="Pastāsti par grāmatu..."
                     rows="4"></textarea>
 
-                <!-- PILNS GRĀMATAS TEKSTS -->
                 <textarea id="content"
                     placeholder="Ievieto pilnu grāmatas tekstu..."
                     rows="10"></textarea>
@@ -45,7 +77,8 @@
             </form>
         </section>
 
-        <section>
+        <!-- PIEVIENOT LIETOTĀJU -->
+        <section id="addUserSection" style="display: none;">
             <h2>Pievienot lietotāju</h2>
 
             <form id="userForm">
@@ -59,6 +92,7 @@
             </form>
         </section>
 
+        <!-- LIETOTĀJU SARAKSTS -->
         <section>
             <h2>Lietotāju saraksts</h2>
 
@@ -67,6 +101,7 @@
             <div id="userList"></div>
         </section>
 
+        <!-- GRĀMATU SARAKSTS -->
         <section>
             <h2>Grāmatu saraksts</h2>
 
