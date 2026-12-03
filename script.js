@@ -10,6 +10,13 @@ const ADMIN_USER_ID = "5daebb75-1636-4062-a51e-aaf154bc1c64";
 const loginForm = document.getElementById("loginForm");
 const loginSection = document.getElementById("loginSection");
 const loginMessage = document.getElementById("loginMessage");
+
+const registerForm = document.getElementById("registerForm");
+const registerName = document.getElementById("registerName");
+const registerEmail = document.getElementById("registerEmail");
+const registerPassword = document.getElementById("registerPassword");
+const registerMessage = document.getElementById("registerMessage");
+
 const adminPanel = document.getElementById("adminPanel");
 const addBookSection = document.getElementById("addBookSection");
 const addUserSection = document.getElementById("addUserSection");
@@ -25,7 +32,7 @@ const userForm = document.getElementById("userForm");
 const userList = document.getElementById("userList");
 const userCount = document.getElementById("userCount");
 
-// PĀRBAUDĪT ADMINISTRATORU
+// PĀRBAUDĪT PIESLĒGŠANOS UN ADMINISTRATORU
 async function checkAdmin() {
     const { data: { session }, error } =
         await db.auth.getSession();
@@ -35,10 +42,24 @@ async function checkAdmin() {
         return false;
     }
 
+    const isLoggedIn = !!session;
     const isAdmin = session?.user?.id === ADMIN_USER_ID;
 
-    loginSection.style.display = isAdmin ? "none" : "block";
-    adminPanel.style.display = isAdmin ? "block" : "none";
+    loginSection.style.display = isLoggedIn ? "none" : "block";
+    adminPanel.style.display = isLoggedIn ? "block" : "none";
+
+    // Mainīt paneļa tekstu atkarībā no lietotāja
+    const panelTitle = adminPanel.querySelector("h2");
+    const panelText = adminPanel.querySelector("p");
+
+    if (isAdmin) {
+        panelTitle.textContent = "Administratora panelis";
+        panelText.textContent = "Tu esi pieslēdzies kā administrators.";
+    } else if (isLoggedIn) {
+        panelTitle.textContent = "Lietotāja panelis";
+        panelText.textContent = "Tu esi pieslēdzies! Tagad vari lasīt grāmatas.";
+    }
+
     addBookSection.style.display = isAdmin ? "block" : "none";
     addUserSection.style.display = isAdmin ? "block" : "none";
 
@@ -49,12 +70,59 @@ async function checkAdmin() {
     return isAdmin;
 }
 
+// REĢISTRĒT JAUNU LIETOTĀJU
+registerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const name = registerName.value.trim();
+    const email = registerEmail.value.trim();
+    const password = registerPassword.value;
+
+    if (!name || !email || password.length < 6) {
+        registerMessage.textContent =
+            "Ievadi vārdu, e-pastu un vismaz 6 simbolu paroli.";
+        return;
+    }
+
+    registerMessage.textContent = "Notiek reģistrācija...";
+
+    const { data, error } = await db.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            data: {
+                name: name
+            }
+        }
+    });
+
+    if (error) {
+        registerMessage.textContent = "Kļūda: " + error.message;
+        return;
+    }
+
+    registerForm.reset();
+
+    if (data.session) {
+        registerMessage.textContent = "Reģistrācija veiksmīga! Tu esi pieslēdzies.";
+
+        await checkAdmin();
+        await displayBooks();
+        await displayUsers();
+    } else {
+        registerMessage.textContent =
+            "Reģistrācija izdevās! Pārbaudi savu e-pastu un apstiprini kontu, ja tas tiek prasīts.";
+    }
+});
+
 // PIESLĒGTIES
 loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
+
+    loginMessage.textContent = "Notiek pieslēgšanās...";
 
     const { error } = await db.auth.signInWithPassword({
         email: email,
@@ -66,18 +134,12 @@ loginForm.addEventListener("submit", async function(event) {
         return;
     }
 
-    const isAdmin = await checkAdmin();
+    loginMessage.textContent = "";
+    loginForm.reset();
 
-    if (isAdmin) {
-        loginMessage.textContent = "";
-        loginForm.reset();
-        await displayBooks();
-        await displayUsers();
-    } else {
-        await db.auth.signOut();
-        loginMessage.textContent = "Šim kontam nav administratora tiesību.";
-        await checkAdmin();
-    }
+    await checkAdmin();
+    await displayBooks();
+    await displayUsers();
 });
 
 // IZRAKSTĪTIES
@@ -106,6 +168,7 @@ db.auth.onAuthStateChange(function() {
 // PARĀDĪT GRĀMATAS
 async function displayBooks() {
     const { data: { session } } = await db.auth.getSession();
+    const isLoggedIn = !!session;
     const isAdmin = session?.user?.id === ADMIN_USER_ID;
 
     const { data: books, error } = await db
@@ -148,16 +211,23 @@ async function displayBooks() {
         isbn.textContent = "ISBN: " + (book.isbn || "Nav norādīts");
 
         const readButton = document.createElement("button");
-        readButton.textContent = "Lasīt grāmatu";
-        readButton.addEventListener("click", function() {
-            openBook(book);
-        });
+
+        if (isLoggedIn) {
+            readButton.textContent = "Lasīt grāmatu";
+            readButton.addEventListener("click", function() {
+                openBook(book);
+            });
+        } else {
+            readButton.textContent = "Pieslēdzies, lai lasītu";
+            readButton.disabled = true;
+        }
 
         const descriptionButton = document.createElement("button");
         descriptionButton.textContent = "Lasīt aprakstu";
 
         const description = document.createElement("p");
-        description.textContent = book.description || "Apraksts nav pievienots.";
+        description.textContent =
+            book.description || "Apraksts nav pievienots.";
         description.style.display = "none";
 
         descriptionButton.addEventListener("click", function() {
@@ -204,7 +274,14 @@ async function displayBooks() {
 }
 
 // ATVĒRT GRĀMATU
-function openBook(book) {
+async function openBook(book) {
+    const { data: { session } } = await db.auth.getSession();
+
+    if (!session) {
+        alert("Lai lasītu grāmatas, vispirms pieslēdzies!");
+        return;
+    }
+
     const reader = document.createElement("div");
     reader.className = "reader-overlay";
 
@@ -366,7 +443,7 @@ function searchBooks() {
 
 search.addEventListener("input", searchBooks);
 
-// PIEVIENOT LIETOTĀJU
+// PIEVIENOT LIETOTĀJU (ADMINISTRATORAM)
 userForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
