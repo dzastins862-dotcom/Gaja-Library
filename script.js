@@ -59,7 +59,14 @@ async function displayBooks() {
         editButton.textContent = "Rediģēt";
 
         editButton.addEventListener("click", function() {
-            editBook(book.id, book.title, book.author, book.isbn, book.cover_url);
+            editBook(
+                book.id,
+                book.title,
+                book.author,
+                book.isbn,
+                book.cover_url,
+                book.description
+            );
         });
 
         const deleteButton = document.createElement("button");
@@ -92,9 +99,10 @@ bookForm.addEventListener("submit", async function(event) {
     const author = document.getElementById("author").value.trim();
     const isbn = document.getElementById("isbn").value.trim();
     const coverUrl = document.getElementById("coverUrl").value.trim();
+    const description = document.getElementById("description").value.trim();
 
-    // PĀRBAUDE
     console.log("Ievadītā vāka adrese:", coverUrl);
+    console.log("Ievadītais apraksts:", description);
 
     if (title === "" || author === "") {
         alert("Ievadi grāmatas nosaukumu un autoru!");
@@ -107,7 +115,8 @@ bookForm.addEventListener("submit", async function(event) {
             title: title,
             author: author,
             isbn: isbn,
-            cover_url: coverUrl || null
+            cover_url: coverUrl || null,
+            description: description || null
         }])
         .select();
 
@@ -139,7 +148,7 @@ async function deleteBook(id) {
 }
 
 // REDIĢĒT GRĀMATU
-async function editBook(id, oldTitle, oldAuthor, oldIsbn, oldCoverUrl) {
+async function editBook(id, oldTitle, oldAuthor, oldIsbn, oldCoverUrl, oldDescription) {
     const newTitle = prompt("Jaunais nosaukums:", oldTitle);
     if (newTitle === null || newTitle.trim() === "") return;
 
@@ -152,13 +161,17 @@ async function editBook(id, oldTitle, oldAuthor, oldIsbn, oldCoverUrl) {
     const newCoverUrl = prompt("Jaunā vāka attēla adrese:", oldCoverUrl || "");
     if (newCoverUrl === null) return;
 
+    const newDescription = prompt("Jaunais grāmatas apraksts:", oldDescription || "");
+    if (newDescription === null) return;
+
     const { error } = await db
         .from("books")
         .update({
             title: newTitle.trim(),
             author: newAuthor.trim(),
             isbn: newIsbn.trim(),
-            cover_url: newCoverUrl.trim() || null
+            cover_url: newCoverUrl.trim() || null,
+            description: newDescription.trim() || null
         })
         .eq("id", id);
 
@@ -246,4 +259,3 @@ async function displayUsers() {
 // IELĀDĒT DATUS
 displayBooks();
 displayUsers();
-
