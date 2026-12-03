@@ -19,7 +19,6 @@ const registerMessage = document.getElementById("registerMessage");
 
 const adminPanel = document.getElementById("adminPanel");
 const addBookSection = document.getElementById("addBookSection");
-const usersSection = document.getElementById("usersSection");
 const librarySection = document.getElementById("librarySection");
 const logoutButton = document.getElementById("logoutButton");
 
@@ -27,9 +26,6 @@ const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
 const bookForm = document.getElementById("bookForm");
 const search = document.getElementById("search");
-
-const userList = document.getElementById("userList");
-const userCount = document.getElementById("userCount");
 
 // PĀRBAUDĪT PIESLĒGŠANOS UN ADMINISTRATORU
 async function checkAdmin() {
@@ -79,10 +75,6 @@ async function checkAdmin() {
         addBookSection.style.display = isAdmin ? "block" : "none";
     }
 
-    if (usersSection) {
-        usersSection.style.display = isAdmin ? "block" : "none";
-    }
-
     if (librarySection) {
         librarySection.style.display = isLoggedIn ? "block" : "none";
     }
@@ -129,7 +121,6 @@ registerForm.addEventListener("submit", async function(event) {
 
         await checkAdmin();
         await displayBooks();
-        await displayUsers();
     } else {
         registerMessage.textContent =
             "Reģistrācija izdevās! Pārbaudi savu e-pastu un apstiprini kontu, ja tas tiek prasīts.";
@@ -160,7 +151,6 @@ loginForm.addEventListener("submit", async function(event) {
 
     await checkAdmin();
     await displayBooks();
-    await displayUsers();
 });
 
 // IZRAKSTĪTIES
@@ -174,7 +164,6 @@ logoutButton.addEventListener("click", async function() {
 
     await checkAdmin();
     await displayBooks();
-    await displayUsers();
 });
 
 // PĀRBAUDĪT SESIJU
@@ -182,7 +171,6 @@ db.auth.onAuthStateChange(function() {
     setTimeout(async function() {
         await checkAdmin();
         await displayBooks();
-        await displayUsers();
     }, 0);
 });
 
@@ -193,7 +181,6 @@ async function displayBooks() {
     const isLoggedIn = !!session;
     const isAdmin = session?.user?.id === ADMIN_USER_ID;
 
-    // Ja lietotājs nav pieslēdzies, grāmatas neielādē
     if (!isLoggedIn) {
         bookList.innerHTML = "";
         bookCount.textContent = "0";
@@ -482,67 +469,11 @@ function searchBooks() {
 
 search.addEventListener("input", searchBooks);
 
-// PARĀDĪT REĢISTRĒTOS LIETOTĀJUS
-async function displayUsers() {
-    const isAdmin = await checkAdmin();
-
-    if (!isAdmin) {
-        userList.innerHTML = "";
-        userCount.textContent = "0";
-        return;
-    }
-
-    const { data: users, error } = await db
-        .from("users")
-        .select("id, auth_user_id, name, email, created_at")
-        .not("auth_user_id", "is", null)
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        console.error("Neizdevās ielādēt lietotājus:", error);
-        userList.textContent = "Neizdevās ielādēt lietotājus.";
-        return;
-    }
-
-    userList.innerHTML = "";
-    userCount.textContent = users.length;
-
-    if (users.length === 0) {
-        userList.textContent = "Pagaidām nav reģistrētu lietotāju.";
-        return;
-    }
-
-    users.forEach(function(user) {
-        const div = document.createElement("div");
-        div.className = "user-card";
-
-        const name = document.createElement("h3");
-        name.textContent = user.name || "Vārds nav norādīts";
-
-        const email = document.createElement("p");
-        email.textContent = "E-pasts: " + user.email;
-
-        const date = document.createElement("p");
-        date.textContent = user.created_at
-            ? "Reģistrācijas datums: " +
-              new Date(user.created_at).toLocaleString("lv-LV")
-            : "Reģistrācijas datums nav norādīts";
-
-        div.appendChild(name);
-        div.appendChild(email);
-        div.appendChild(date);
-
-        userList.appendChild(div);
-    });
-}
-
 // IELĀDĒT DATUS
 async function startApp() {
     await checkAdmin();
     await displayBooks();
-    await displayUsers();
 }
 
 // SĀKT BIBLIOTĒKU
 startApp();
-
