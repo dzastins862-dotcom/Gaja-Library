@@ -109,3 +109,50 @@ footer {
         align-items: flex-start;
     }
 }
+
+/* GRĀMATU KARTĪŠU DIZAINS */
+
+#bookList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.book-card {
+    background: white;
+    padding: 15px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    transition: 0.3s;
+}
+
+.book-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.book-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.book-card h3 {
+    color: #243b55;
+    margin: 15px 0 8px;
+    font-size: 19px;
+}
+
+.book-card p {
+    margin: 8px 0;
+    color: #555;
+    line-height: 1.5;
+}
+
+.book-card button {
+    margin: 5px;
+}
+
