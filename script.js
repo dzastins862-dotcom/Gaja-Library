@@ -21,6 +21,7 @@ const adminPanel = document.getElementById("adminPanel");
 const addBookSection = document.getElementById("addBookSection");
 const addUserSection = document.getElementById("addUserSection");
 const usersSection = document.getElementById("usersSection");
+const librarySection = document.getElementById("librarySection");
 const logoutButton = document.getElementById("logoutButton");
 
 const bookList = document.getElementById("bookList");
@@ -65,6 +66,11 @@ async function checkAdmin() {
 
     if (usersSection) {
         usersSection.style.display = isAdmin ? "block" : "none";
+    }
+
+    // RĀDĪT GRĀMATAS TIKAI PIESLĒGTIEM LIETOTĀJIEM
+    if (librarySection) {
+        librarySection.style.display = isLoggedIn ? "block" : "none";
     }
 
     return isAdmin;
