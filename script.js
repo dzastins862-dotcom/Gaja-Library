@@ -1,4 +1,5 @@
 
+
 const SUPABASE_URL = "https://qhfwxsizigcqltgahsaw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XzRtN-NP2UpR7RUZC4yGFA_1YQ_ludo";
 
@@ -37,6 +38,7 @@ async function displayBooks() {
         cover.alt = "Grāmatas vāks: " + book.title;
 
         cover.onerror = function() {
+            cover.onerror = null;
             cover.src = "https://placehold.co/300x400?text=No+Cover";
         };
 
@@ -49,45 +51,44 @@ async function displayBooks() {
         const genre = document.createElement("p");
         genre.textContent = "Žanrs: " + (book.genre || "Nav norādīts");
 
-        // GRĀMATAS APRAKSTS
-        const description = document.createElement("p");
-        description.textContent = book.description || "Apraksts nav pievienots.";
-        description.className = "book-description";
-        description.style.display = "none";
-
-        // LASĪT APRAKSTU POGA
-        const readButton = document.createElement("button");
-        readButton.textContent = "Lasīt aprakstu";
-
-        readButton.addEventListener("click", function() {
-            if (description.style.display === "none") {
-                description.style.display = "block";
-                readButton.textContent = "Aizvērt aprakstu";
-            } else {
-                description.style.display = "none";
-                readButton.textContent = "Lasīt aprakstu";
-            }
-        });
-
         const isbn = document.createElement("p");
         isbn.textContent = "ISBN: " + (book.isbn || "Nav norādīts");
 
-        // REDIĢĒŠANAS POGA
+        // LASĪT GRĀMATU
+        const readButton = document.createElement("button");
+        readButton.textContent = "Lasīt grāmatu";
+
+        readButton.addEventListener("click", function() {
+            openBook(book);
+        });
+
+        // LASĪT APRAKSTU
+        const descriptionButton = document.createElement("button");
+        descriptionButton.textContent = "Lasīt aprakstu";
+
+        const description = document.createElement("p");
+        description.textContent = book.description || "Apraksts nav pievienots.";
+        description.style.display = "none";
+
+        descriptionButton.addEventListener("click", function() {
+            if (description.style.display === "none") {
+                description.style.display = "block";
+                descriptionButton.textContent = "Aizvērt aprakstu";
+            } else {
+                description.style.display = "none";
+                descriptionButton.textContent = "Lasīt aprakstu";
+            }
+        });
+
+        // REDIĢĒŠANA
         const editButton = document.createElement("button");
         editButton.textContent = "Rediģēt";
 
         editButton.addEventListener("click", function() {
-            editBook(
-                book.id,
-                book.title,
-                book.author,
-                book.isbn,
-                book.cover_url,
-                book.description
-            );
+            editBook(book);
         });
 
-        // DZĒŠANAS POGA
+        // DZĒŠANA
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Dzēst";
         deleteButton.className = "delete-button";
@@ -102,6 +103,7 @@ async function displayBooks() {
         card.appendChild(genre);
         card.appendChild(isbn);
         card.appendChild(readButton);
+        card.appendChild(descriptionButton);
         card.appendChild(description);
         card.appendChild(editButton);
         card.appendChild(deleteButton);
@@ -110,6 +112,41 @@ async function displayBooks() {
     });
 
     searchBooks();
+}
+
+// ATVĒRT GRĀMATAS LASĪŠANAS LOGU
+function openBook(book) {
+    const reader = document.createElement("div");
+    reader.className = "reader-overlay";
+
+    const readerWindow = document.createElement("div");
+    readerWindow.className = "reader-window";
+
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Aizvērt";
+    closeButton.className = "delete-button";
+
+    closeButton.addEventListener("click", function() {
+        reader.remove();
+    });
+
+    const bookTitle = document.createElement("h2");
+    bookTitle.textContent = book.title;
+
+    const bookAuthor = document.createElement("p");
+    bookAuthor.textContent = "Autors: " + book.author;
+
+    const bookContent = document.createElement("div");
+    bookContent.className = "reader-content";
+    bookContent.textContent = book.content || "Šai grāmatai vēl nav pievienots pilns teksts.";
+
+    readerWindow.appendChild(closeButton);
+    readerWindow.appendChild(bookTitle);
+    readerWindow.appendChild(bookAuthor);
+    readerWindow.appendChild(bookContent);
+
+    reader.appendChild(readerWindow);
+    document.body.appendChild(reader);
 }
 
 // PIEVIENOT GRĀMATU
@@ -121,26 +158,27 @@ bookForm.addEventListener("submit", async function(event) {
     const isbn = document.getElementById("isbn").value.trim();
     const coverUrl = document.getElementById("coverUrl").value.trim();
     const description = document.getElementById("description").value.trim();
+    const content = document.getElementById("content").value.trim();
 
     if (title === "" || author === "") {
         alert("Ievadi grāmatas nosaukumu un autoru!");
         return;
     }
 
-    const { data, error } = await db
+    const { error } = await db
         .from("books")
         .insert([{
             title: title,
             author: author,
             isbn: isbn,
             cover_url: coverUrl || null,
-            description: description || null
-        }])
-        .select();
+            description: description || null,
+            content: content || null
+        }]);
 
     if (error) {
         alert("Kļūda: " + error.message);
-        console.log("Saglabāšanas kļūda:", error);
+        console.log(error);
     } else {
         alert("Grāmata pievienota!");
         bookForm.reset();
@@ -165,21 +203,24 @@ async function deleteBook(id) {
 }
 
 // REDIĢĒT GRĀMATU
-async function editBook(id, oldTitle, oldAuthor, oldIsbn, oldCoverUrl, oldDescription) {
-    const newTitle = prompt("Jaunais nosaukums:", oldTitle);
+async function editBook(book) {
+    const newTitle = prompt("Jaunais nosaukums:", book.title);
     if (newTitle === null || newTitle.trim() === "") return;
 
-    const newAuthor = prompt("Jaunais autors:", oldAuthor);
+    const newAuthor = prompt("Jaunais autors:", book.author);
     if (newAuthor === null || newAuthor.trim() === "") return;
 
-    const newIsbn = prompt("Jaunais ISBN:", oldIsbn || "");
+    const newIsbn = prompt("Jaunais ISBN:", book.isbn || "");
     if (newIsbn === null) return;
 
-    const newCoverUrl = prompt("Jaunā vāka attēla adrese:", oldCoverUrl || "");
+    const newCoverUrl = prompt("Jaunā vāka attēla adrese:", book.cover_url || "");
     if (newCoverUrl === null) return;
 
-    const newDescription = prompt("Jaunais grāmatas apraksts:", oldDescription || "");
+    const newDescription = prompt("Jaunais apraksts:", book.description || "");
     if (newDescription === null) return;
+
+    const newContent = prompt("Pilnais grāmatas teksts:", book.content || "");
+    if (newContent === null) return;
 
     const { error } = await db
         .from("books")
@@ -188,9 +229,10 @@ async function editBook(id, oldTitle, oldAuthor, oldIsbn, oldCoverUrl, oldDescri
             author: newAuthor.trim(),
             isbn: newIsbn.trim(),
             cover_url: newCoverUrl.trim() || null,
-            description: newDescription.trim() || null
+            description: newDescription.trim() || null,
+            content: newContent.trim() || null
         })
-        .eq("id", id);
+        .eq("id", book.id);
 
     if (error) {
         alert("Kļūda: " + error.message);
@@ -276,5 +318,3 @@ async function displayUsers() {
 // IELĀDĒT DATUS
 displayBooks();
 displayUsers();
-
-
