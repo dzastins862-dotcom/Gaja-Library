@@ -1,5 +1,6 @@
 
-/* PAMATA IESTATĪJUMI */
+/* ===== PAMATA DIZAINS ===== */
+
 * {
     margin: 0;
     padding: 0;
@@ -9,71 +10,94 @@
 body {
     font-family: Georgia, serif;
     background:
-        radial-gradient(ellipse at top, #302342 0%, #17131f 55%, #0c0b10 100%);
-    color: #eee7dc;
+        radial-gradient(ellipse at top, #183d32 0%, #11151a 45%, #08090d 100%);
+    color: #eeeeee;
     min-height: 100vh;
 }
 
-/* GALVENE */
+/* ===== GALVENE ===== */
+
 header {
-    background: linear-gradient(135deg, #17111f, #30203d, #172b24);
-    color: #f5e6bd;
+    position: relative;
     text-align: center;
-    padding: 45px 20px;
-    border-bottom: 3px solid #b18b45;
-    box-shadow: 0 5px 25px #00000080;
+    padding: 55px 20px;
+    color: white;
+    background: linear-gradient(135deg, #08090d, #172c25, #24152f);
+    border-bottom: 3px solid #65d6a0;
+    box-shadow: 0 5px 30px #000000;
+    overflow: hidden;
+}
+
+header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        transparent 35%,
+        #65d6a015 50%,
+        transparent 65%
+    );
+    pointer-events: none;
 }
 
 header h1 {
-    font-size: 38px;
-    letter-spacing: 3px;
-    margin-bottom: 10px;
-    text-shadow: 0 0 15px #b18b45;
+    position: relative;
+    font-size: 42px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px #65d6a0, 0 0 25px #65d6a055;
+    margin-bottom: 12px;
 }
 
 header p {
-    color: #c9b9d8;
-    font-size: 16px;
+    position: relative;
+    color: #c7d9d0;
+    letter-spacing: 2px;
 }
 
-/* GALVENAIS SATURS */
+/* ===== GALVENAIS SATURS ===== */
+
 main {
-    max-width: 1100px;
-    margin: 35px auto;
+    max-width: 1150px;
+    margin: 40px auto;
     padding: 20px;
 }
 
 section {
-    background: linear-gradient(145deg, #292331, #1d1925);
+    background: linear-gradient(145deg, #1b2425, #17151e);
     padding: 28px;
-    margin-bottom: 28px;
-    border: 1px solid #59466b;
-    border-radius: 12px;
-    box-shadow: 0 8px 25px #00000070;
+    margin-bottom: 30px;
+    border: 1px solid #416b59;
+    border-left: 4px solid #65d6a0;
+    border-radius: 4px 14px 4px 14px;
+    box-shadow: 0 8px 25px #00000080;
 }
 
 h2 {
-    color: #d7b76b;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #65513c;
+    color: #8ce8b9;
+    margin-bottom: 22px;
     padding-bottom: 12px;
+    border-bottom: 1px solid #416b59;
+    text-transform: uppercase;
+    letter-spacing: 2px;
 }
 
-/* TEKSTI */
 p {
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
-/* IEVADE */
+/* ===== IEVADE ===== */
+
 input,
 textarea {
     width: 100%;
-    padding: 13px;
-    margin-bottom: 14px;
-    border: 1px solid #655477;
-    border-radius: 7px;
-    background: #15121c;
-    color: #f5eee4;
+    padding: 14px;
+    margin-bottom: 15px;
+    background: #0c1112;
+    color: white;
+    border: 1px solid #496b5b;
+    border-radius: 5px;
     font-size: 15px;
     font-family: Arial, sans-serif;
     outline: none;
@@ -81,58 +105,61 @@ textarea {
 
 input:focus,
 textarea:focus {
-    border-color: #b18b45;
-    box-shadow: 0 0 8px #b18b4560;
+    border-color: #8ce8b9;
+    box-shadow: 0 0 12px #65d6a055;
 }
 
 input::placeholder,
 textarea::placeholder {
-    color: #a99caf;
+    color: #9aa9a1;
 }
 
 textarea {
     resize: vertical;
 }
 
-/* POGAS */
+/* ===== POGAS ===== */
+
 button {
-    background: linear-gradient(135deg, #68428b, #402957);
+    background: linear-gradient(135deg, #267d59, #174b39);
     color: white;
-    border: 1px solid #9872b4;
+    border: 1px solid #70dca8;
     padding: 12px 20px;
-    border-radius: 7px;
+    border-radius: 4px 10px 4px 10px;
     cursor: pointer;
     font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
     transition: 0.3s;
 }
 
 button:hover {
-    background: linear-gradient(135deg, #8b5db3, #573777);
+    background: linear-gradient(135deg, #39a978, #236b4c);
+    box-shadow: 0 0 15px #65d6a077;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px #00000060;
 }
 
-/* DZĒŠANAS POGA */
+/* ===== DZĒŠANAS POGA ===== */
+
 .delete-button {
-    background: linear-gradient(135deg, #a93636, #702020);
-    border-color: #d45a5a;
+    background: linear-gradient(135deg, #8b304b, #481b36);
+    border-color: #d66b9a;
 }
 
 .delete-button:hover {
-    background: #c94343;
+    background: #b83c65;
+    box-shadow: 0 0 12px #d66b9a77;
 }
 
-/* GRĀMATU MEKLĒTĀJS */
-#search {
-    margin-top: 10px;
-}
+/* ===== GRĀMATU MEKLĒTĀJS ===== */
 
 #bookCount {
-    margin-top: 18px;
-    color: #d7b76b;
+    margin-top: 20px;
+    color: #8ce8b9;
 }
 
-/* GRĀMATU SARAKSTS */
+/* ===== GRĀMATU SARAKSTS ===== */
+
 #bookList {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -140,40 +167,53 @@ button:hover {
     margin-top: 25px;
 }
 
-/* GRĀMATU KARTĪTES */
+/* ===== GRĀMATU KARTĪTES ===== */
+
 .book-card {
-    background: linear-gradient(160deg, #342a3d, #1b1721);
+    position: relative;
+    background: linear-gradient(150deg, #26342e, #201a2a 65%, #111319);
     padding: 16px;
-    border-radius: 10px;
-    border: 1px solid #66513c;
-    box-shadow: 0 6px 18px #00000070;
+    border: 1px solid #527b65;
+    border-radius: 4px 15px 4px 15px;
     text-align: center;
+    box-shadow: 0 6px 20px #00000090;
     transition: 0.3s;
+    overflow: hidden;
+}
+
+.book-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #65d6a0, #9b65d6, #65d6a0);
 }
 
 .book-card:hover {
     transform: translateY(-7px);
-    border-color: #c5a35f;
-    box-shadow: 0 10px 25px #000000a0;
+    border-color: #8ce8b9;
+    box-shadow: 0 10px 30px #65d6a033;
 }
 
 .book-card img {
     width: 100%;
     height: 280px;
     object-fit: cover;
-    border-radius: 6px;
-    border: 2px solid #8a7047;
-    box-shadow: 0 4px 12px #00000080;
+    border: 2px solid #577963;
+    border-radius: 3px 10px 3px 10px;
+    box-shadow: 0 5px 15px #00000090;
 }
 
 .book-card h3 {
-    color: #e4c477;
-    margin: 15px 0 8px;
+    color: #a4e9c3;
+    margin: 16px 0 10px;
     font-size: 19px;
 }
 
 .book-card p {
-    color: #d6cbdc;
+    color: #d1d8d2;
     font-size: 14px;
     line-height: 1.7;
     text-align: left;
@@ -182,10 +222,10 @@ button:hover {
 }
 
 .book-card p:nth-of-type(3) {
-    background: #17131d;
+    background: #111519;
     padding: 12px;
-    border-left: 3px solid #718c60;
-    border-radius: 5px;
+    border-left: 3px solid #9b65d6;
+    border-radius: 4px;
     min-height: 60px;
 }
 
@@ -193,13 +233,14 @@ button:hover {
     margin: 5px;
 }
 
-/* GRĀMATAS LASĪŠANAS LOGS */
+/* ===== GRĀMATAS LASĪŠANAS LOGS ===== */
+
 .reader-overlay {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
-    background: #000000d9;
+    background: #000000e8;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -208,16 +249,16 @@ button:hover {
 }
 
 .reader-window {
-    background: linear-gradient(145deg, #30263a, #1b1721);
-    color: #eee7dc;
+    background: linear-gradient(145deg, #1c3028, #201827);
+    color: #eeeeee;
     width: 100%;
     max-width: 800px;
     max-height: 90vh;
     overflow-y: auto;
     padding: 30px;
-    border: 1px solid #b18b45;
-    border-radius: 12px;
-    box-shadow: 0 0 35px #000000;
+    border: 1px solid #8ce8b9;
+    border-radius: 5px 15px 5px 15px;
+    box-shadow: 0 0 35px #65d6a033;
 }
 
 .reader-window h2 {
@@ -230,20 +271,22 @@ button:hover {
     line-height: 1.9;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: #e8dfd1;
+    color: #e4e9e5;
 }
 
-/* KĀJENE */
+/* ===== KĀJENE ===== */
+
 footer {
-    background: #15111b;
-    color: #c9b9d8;
+    background: #080b0d;
+    color: #9bc9ad;
     text-align: center;
     padding: 22px;
-    border-top: 2px solid #8a7047;
+    border-top: 2px solid #416b59;
     margin-top: 40px;
 }
 
-/* MOBILO IERĪČU DIZAINS */
+/* ===== MOBILĀ VERSIJA ===== */
+
 @media (max-width: 600px) {
     main {
         padding: 12px;
