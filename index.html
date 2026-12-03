@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="lv">
 <head>
@@ -17,21 +16,43 @@
 
     <main>
 
-        <!-- ADMINISTRATORA PIESLĒGŠANĀS -->
+        <!-- LIETOTĀJA UN ADMINISTRATORA PIESLĒGŠANĀS -->
         <section id="loginSection">
-            <h2>Administratora pieslēgšanās</h2>
+
+            <h2>Log in</h2>
 
             <form id="loginForm">
                 <input type="email" id="loginEmail"
-                    placeholder="Administratora e-pasts" required>
+                    placeholder="E-pasts" required>
 
                 <input type="password" id="loginPassword"
                     placeholder="Parole" required>
 
-                <button type="submit">Pieslēgties</button>
+                <button type="submit">Log in</button>
             </form>
 
             <p id="loginMessage"></p>
+
+            <hr>
+
+            <h2>Register</h2>
+
+            <form id="registerForm">
+                <input type="text" id="registerName"
+                    placeholder="Tavs vārds" required>
+
+                <input type="email" id="registerEmail"
+                    placeholder="E-pasts" required>
+
+                <input type="password" id="registerPassword"
+                    placeholder="Parole (vismaz 6 simboli)"
+                    minlength="6" required>
+
+                <button type="submit">Register</button>
+            </form>
+
+            <p id="registerMessage"></p>
+
         </section>
 
         <!-- ADMINISTRATORA PANELIS -->
@@ -86,7 +107,7 @@
         </section>
 
         <!-- LIETOTĀJU SARAKSTS -->
-        <section>
+        <section id="usersSection" style="display: none;">
             <h2>Lietotāju saraksts</h2>
 
             <p>Lietotāju skaits: <span id="userCount">0</span></p>
@@ -129,3 +150,4 @@
 
 </body>
 </html>
+
