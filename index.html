@@ -3,15 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gaja Library</title>
+<title>Gaja Library</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-
-
     <header>
-        <h1>Gaja Library</h1>
+        <h1>Gaja Libary</h1>
+
     </header>
 
     <main>
@@ -55,7 +54,7 @@
 
         </section>
 
-        <!-- ADMINISTRATORA UN LIETOTĀJA PANELIS -->
+        <!-- LIETOTĀJA UN ADMINISTRATORA PANELIS -->
         <section id="adminPanel" style="display: none;">
             <h2>Administratora panelis</h2>
             <p>Tu esi pieslēdzies kā administrators.</p>
@@ -91,6 +90,29 @@
             </form>
         </section>
 
+        <!-- PIEVIENOT LIETOTĀJU -->
+        <section id="addUserSection" style="display: none;">
+            <h2>Pievienot lietotāju</h2>
+
+            <form id="userForm">
+                <input type="text" id="userName"
+                    placeholder="Lietotāja vārds" required>
+
+                <input type="email" id="userEmail"
+                    placeholder="E-pasts" required>
+
+                <button type="submit">Pievienot lietotāju</button>
+            </form>
+        </section>
+
+        <!-- LIETOTĀJU SARAKSTS -->
+        <section id="usersSection" style="display: none;">
+            <h2>Lietotāju saraksts</h2>
+
+            <p>Lietotāju skaits: <span id="userCount">0</span></p>
+
+            <div id="userList"></div>
+        </section>
 
         <!-- GRĀMATU MEKLĒTĀJS -->
         <section id="librarySection" style="display: none;">
@@ -121,7 +143,7 @@
     </main>
 
     <footer>
-        <p>Gaja Library © 2026</p>
+        <p>Mana bibliotēka © 2026</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
