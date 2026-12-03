@@ -182,3 +182,42 @@ footer {
     margin: 5px;
 }
 
+/* GRĀMATAS LASĪŠANAS LOGS */
+
+.reader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.reader-window {
+    background: white;
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+.reader-window h2 {
+    margin-top: 20px;
+}
+
+.reader-content {
+    margin-top: 25px;
+    font-size: 17px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
