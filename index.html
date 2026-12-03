@@ -15,44 +15,60 @@
     </header>
 
     <main>
+
         <section>
             <h2>Pievienot grāmatu</h2>
 
             <form id="bookForm">
-                <input type="text" id="title" placeholder="Grāmatas nosaukums" required>
-                <input type="text" id="author" placeholder="Autors" required>
-                <input type="text" id="isbn" placeholder="ISBN">
+                <input type="text" id="title"
+                    placeholder="Grāmatas nosaukums" required>
+
+                <input type="text" id="author"
+                    placeholder="Autors" required>
+
+                <input type="text" id="isbn"
+                    placeholder="ISBN">
+
+                <input type="url" id="coverUrl"
+                    placeholder="Grāmatas vāka attēla adrese">
 
                 <button type="submit">Pievienot grāmatu</button>
             </form>
         </section>
-<section>
-    <h2>Pievienot lietotāju</h2>
-    <section>
-    <h2>Lietotāju saraksts</h2>
 
-    <p>Lietotāju skaits: <span id="userCount">0</span></p>
+        <section>
+            <h2>Pievienot lietotāju</h2>
 
-    <div id="userList"></div>
-</section>
+            <form id="userForm">
+                <input type="text" id="userName"
+                    placeholder="Lietotāja vārds" required>
 
-    <form id="userForm">
-        <input type="text" id="userName" placeholder="Lietotāja vārds" required>
+                <input type="email" id="userEmail"
+                    placeholder="E-pasts" required>
 
-        <input type="email" id="userEmail" placeholder="E-pasts" required>
+                <button type="submit">Pievienot lietotāju</button>
+            </form>
+        </section>
 
-        <button type="submit">Pievienot lietotāju</button>
-    </form>
-</section>
+        <section>
+            <h2>Lietotāju saraksts</h2>
+
+            <p>Lietotāju skaits: <span id="userCount">0</span></p>
+
+            <div id="userList"></div>
+        </section>
+
         <section>
             <h2>Grāmatu saraksts</h2>
 
-            <input type="text" id="search" placeholder="Meklēt grāmatu...">
+            <input type="text" id="search"
+                placeholder="Meklēt grāmatu...">
 
             <p>Grāmatu skaits: <span id="bookCount">0</span></p>
 
             <div id="bookList"></div>
         </section>
+
     </main>
 
     <footer>
