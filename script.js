@@ -4,7 +4,6 @@ const SUPABASE_KEY = "sb_publishable_XzRtN-NP2UpR7RUZC4yGFA_1YQ_ludo";
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// HTML elementi
 const bookList = document.getElementById("bookList");
 const bookCount = document.getElementById("bookCount");
 const bookForm = document.getElementById("bookForm");
@@ -22,7 +21,6 @@ async function displayBooks() {
         .order("id", { ascending: true });
 
     if (error) {
-        console.log("Database error:", error.message);
         alert("Neizdevās ielādēt grāmatas: " + error.message);
         return;
     }
@@ -31,7 +29,12 @@ async function displayBooks() {
     bookCount.textContent = books.length;
 
     books.forEach(function(book) {
-        const div = document.createElement("div");
+        const card = document.createElement("div");
+        card.className = "book-card";
+
+        const cover = document.createElement("img");
+        cover.src = book.cover_url || "https://placehold.co/300x400?text=Book";
+        cover.alt = "Grāmatas vāks: " + book.title;
 
         const title = document.createElement("h3");
         title.textContent = book.title;
@@ -39,10 +42,15 @@ async function displayBooks() {
         const author = document.createElement("p");
         author.textContent = "Autors: " + book.author;
 
+        const genre = document.createElement("p");
+        genre.textContent = "Žanrs: " + (book.genre || "Nav norādīts");
+
+        const description = document.createElement("p");
+        description.textContent = book.description || "Apraksts nav pievienots.";
+
         const isbn = document.createElement("p");
         isbn.textContent = "ISBN: " + (book.isbn || "Nav norādīts");
 
-        // REDIĢĒT
         const editButton = document.createElement("button");
         editButton.textContent = "Rediģēt";
 
@@ -50,7 +58,6 @@ async function displayBooks() {
             editBook(book.id, book.title, book.author, book.isbn);
         });
 
-        // DZĒST
         const deleteButton = document.createElement("button");
         deleteButton.textContent = "Dzēst";
 
@@ -58,13 +65,16 @@ async function displayBooks() {
             deleteBook(book.id);
         });
 
-        div.appendChild(title);
-        div.appendChild(author);
-        div.appendChild(isbn);
-        div.appendChild(editButton);
-        div.appendChild(deleteButton);
+        card.appendChild(cover);
+        card.appendChild(title);
+        card.appendChild(author);
+        card.appendChild(genre);
+        card.appendChild(description);
+        card.appendChild(isbn);
+        card.appendChild(editButton);
+        card.appendChild(deleteButton);
 
-        bookList.appendChild(div);
+        bookList.appendChild(card);
     });
 
     searchBooks();
@@ -85,7 +95,7 @@ bookForm.addEventListener("submit", async function(event) {
 
     const { error } = await db
         .from("books")
-        .insert([{ title: title, author: author, isbn: isbn }]);
+        .insert([{ title, author, isbn }]);
 
     if (error) {
         alert("Kļūda: " + error.message);
@@ -98,6 +108,8 @@ bookForm.addEventListener("submit", async function(event) {
 
 // DZĒST GRĀMATU
 async function deleteBook(id) {
+    if (!confirm("Vai tiešām vēlies dzēst šo grāmatu?")) return;
+
     const { error } = await db
         .from("books")
         .delete()
@@ -113,15 +125,12 @@ async function deleteBook(id) {
 // REDIĢĒT GRĀMATU
 async function editBook(id, oldTitle, oldAuthor, oldIsbn) {
     const newTitle = prompt("Jaunais nosaukums:", oldTitle);
-
     if (newTitle === null || newTitle.trim() === "") return;
 
     const newAuthor = prompt("Jaunais autors:", oldAuthor);
-
     if (newAuthor === null || newAuthor.trim() === "") return;
 
     const newIsbn = prompt("Jaunais ISBN:", oldIsbn || "");
-
     if (newIsbn === null) return;
 
     const { error } = await db
@@ -168,7 +177,7 @@ userForm.addEventListener("submit", async function(event) {
 
     const { error } = await db
         .from("users")
-        .insert([{ name: name, email: email }]);
+        .insert([{ name, email }]);
 
     if (error) {
         if (error.code === "23505") {
@@ -176,8 +185,6 @@ userForm.addEventListener("submit", async function(event) {
         } else {
             alert("Kļūda: " + error.message);
         }
-
-        console.log(error);
         return;
     }
 
@@ -194,7 +201,6 @@ async function displayUsers() {
         .order("id", { ascending: true });
 
     if (error) {
-        console.log("User error:", error.message);
         alert("Neizdevās ielādēt lietotājus: " + error.message);
         return;
     }
@@ -213,7 +219,6 @@ async function displayUsers() {
 
         div.appendChild(name);
         div.appendChild(email);
-
         userList.appendChild(div);
     });
 }
@@ -221,4 +226,5 @@ async function displayUsers() {
 // IELĀDĒT DATUS
 displayBooks();
 displayUsers();
+
 
