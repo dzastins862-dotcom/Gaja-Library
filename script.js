@@ -44,28 +44,45 @@ async function checkAdmin() {
     const isLoggedIn = !!session;
     const isAdmin = session?.user?.id === ADMIN_USER_ID;
 
-    loginSection.style.display = isLoggedIn ? "none" : "block";
-    adminPanel.style.display = isLoggedIn ? "block" : "none";
-
-    // Mainīt paneļa tekstu atkarībā no lietotāja
-    const panelTitle = adminPanel.querySelector("h2");
-    const panelText = adminPanel.querySelector("p");
-
-    if (isAdmin) {
-        panelTitle.textContent = "Administratora panelis";
-        panelText.textContent = "Tu esi pieslēdzies kā administrators.";
-    } else if (isLoggedIn) {
-        panelTitle.textContent = "Lietotāja panelis";
-        panelText.textContent = "Tu esi pieslēdzies! Tagad vari lasīt grāmatas.";
+    if (loginSection) {
+        loginSection.style.display = isLoggedIn ? "none" : "block";
     }
 
-    addBookSection.style.display = isAdmin ? "block" : "none";
+    if (adminPanel) {
+        adminPanel.style.display = isLoggedIn ? "block" : "none";
+
+        const panelTitle = adminPanel.querySelector("h2");
+        const panelText = adminPanel.querySelector("p");
+
+        if (isAdmin) {
+            if (panelTitle) {
+                panelTitle.textContent = "Administratora panelis";
+            }
+
+            if (panelText) {
+                panelText.textContent =
+                    "Tu esi pieslēdzies kā administrators.";
+            }
+        } else if (isLoggedIn) {
+            if (panelTitle) {
+                panelTitle.textContent = "Lietotāja panelis";
+            }
+
+            if (panelText) {
+                panelText.textContent =
+                    "Tu esi pieslēdzies! Tagad vari lasīt grāmatas.";
+            }
+        }
+    }
+
+    if (addBookSection) {
+        addBookSection.style.display = isAdmin ? "block" : "none";
+    }
 
     if (usersSection) {
         usersSection.style.display = isAdmin ? "block" : "none";
     }
 
-    // RĀDĪT GRĀMATAS TIKAI PIESLĒGTIEM LIETOTĀJIEM
     if (librarySection) {
         librarySection.style.display = isLoggedIn ? "block" : "none";
     }
@@ -107,7 +124,8 @@ registerForm.addEventListener("submit", async function(event) {
     registerForm.reset();
 
     if (data.session) {
-        registerMessage.textContent = "Reģistrācija veiksmīga! Tu esi pieslēdzies.";
+        registerMessage.textContent =
+            "Reģistrācija veiksmīga! Tu esi pieslēdzies.";
 
         await checkAdmin();
         await displayBooks();
@@ -171,8 +189,16 @@ db.auth.onAuthStateChange(function() {
 // PARĀDĪT GRĀMATAS
 async function displayBooks() {
     const { data: { session } } = await db.auth.getSession();
+
     const isLoggedIn = !!session;
     const isAdmin = session?.user?.id === ADMIN_USER_ID;
+
+    // Ja lietotājs nav pieslēdzies, grāmatas neielādē
+    if (!isLoggedIn) {
+        bookList.innerHTML = "";
+        bookCount.textContent = "0";
+        return;
+    }
 
     const { data: books, error } = await db
         .from("books")
@@ -193,7 +219,8 @@ async function displayBooks() {
         card.className = "book-card";
 
         const cover = document.createElement("img");
-        cover.src = book.cover_url || "https://placehold.co/300x400?text=Book";
+        cover.src = book.cover_url ||
+            "https://placehold.co/300x400?text=Book";
         cover.alt = "Grāmatas vāks: " + book.title;
 
         cover.onerror = function() {
@@ -208,22 +235,19 @@ async function displayBooks() {
         author.textContent = "Autors: " + book.author;
 
         const genre = document.createElement("p");
-        genre.textContent = "Žanrs: " + (book.genre || "Nav norādīts");
+        genre.textContent =
+            "Žanrs: " + (book.genre || "Nav norādīts");
 
         const isbn = document.createElement("p");
-        isbn.textContent = "ISBN: " + (book.isbn || "Nav norādīts");
+        isbn.textContent =
+            "ISBN: " + (book.isbn || "Nav norādīts");
 
         const readButton = document.createElement("button");
+        readButton.textContent = "Lasīt grāmatu";
 
-        if (isLoggedIn) {
-            readButton.textContent = "Lasīt grāmatu";
-            readButton.addEventListener("click", function() {
-                openBook(book);
-            });
-        } else {
-            readButton.textContent = "Pieslēdzies, lai lasītu";
-            readButton.disabled = true;
-        }
+        readButton.addEventListener("click", function() {
+            openBook(book);
+        });
 
         const descriptionButton = document.createElement("button");
         descriptionButton.textContent = "Lasīt aprakstu";
@@ -255,6 +279,7 @@ async function displayBooks() {
         if (isAdmin) {
             const editButton = document.createElement("button");
             editButton.textContent = "Rediģēt";
+
             editButton.addEventListener("click", function() {
                 editBook(book);
             });
@@ -262,6 +287,7 @@ async function displayBooks() {
             const deleteButton = document.createElement("button");
             deleteButton.textContent = "Dzēst";
             deleteButton.className = "delete-button";
+
             deleteButton.addEventListener("click", function() {
                 deleteBook(book.id);
             });
@@ -294,6 +320,7 @@ async function openBook(book) {
     const closeButton = document.createElement("button");
     closeButton.textContent = "Aizvērt";
     closeButton.className = "delete-button";
+
     closeButton.addEventListener("click", function() {
         reader.remove();
     });
@@ -331,7 +358,8 @@ bookForm.addEventListener("submit", async function(event) {
     const author = document.getElementById("author").value.trim();
     const isbn = document.getElementById("isbn").value.trim();
     const coverUrl = document.getElementById("coverUrl").value.trim();
-    const description = document.getElementById("description").value.trim();
+    const description =
+        document.getElementById("description").value.trim();
     const content = document.getElementById("content").value.trim();
 
     if (!title || !author) {
@@ -340,9 +368,9 @@ bookForm.addEventListener("submit", async function(event) {
     }
 
     const { error } = await db.from("books").insert([{
-        title,
-        author,
-        isbn,
+        title: title,
+        author: author,
+        isbn: isbn,
         cover_url: coverUrl || null,
         description: description || null,
         content: content || null
@@ -364,7 +392,9 @@ async function deleteBook(id) {
         return;
     }
 
-    if (!confirm("Vai tiešām vēlies dzēst šo grāmatu?")) return;
+    if (!confirm("Vai tiešām vēlies dzēst šo grāmatu?")) {
+        return;
+    }
 
     const { error } = await db
         .from("books")
@@ -394,13 +424,19 @@ async function editBook(book) {
     const newIsbn = prompt("Jaunais ISBN:", book.isbn || "");
     if (newIsbn === null) return;
 
-    const newCoverUrl = prompt("Jaunā vāka attēla adrese:", book.cover_url || "");
+    const newCoverUrl = prompt(
+        "Jaunā vāka attēla adrese:", book.cover_url || ""
+    );
     if (newCoverUrl === null) return;
 
-    const newDescription = prompt("Jaunais apraksts:", book.description || "");
+    const newDescription = prompt(
+        "Jaunais apraksts:", book.description || ""
+    );
     if (newDescription === null) return;
 
-    const newContent = prompt("Pilnais grāmatas teksts:", book.content || "");
+    const newContent = prompt(
+        "Pilnais grāmatas teksts:", book.content || ""
+    );
     if (newContent === null) return;
 
     const { error } = await db.from("books").update({
@@ -464,7 +500,7 @@ async function displayUsers() {
 
     if (error) {
         console.error("Neizdevās ielādēt lietotājus:", error);
-        alert("Neizdevās ielādēt lietotājus: " + error.message);
+        userList.textContent = "Neizdevās ielādēt lietotājus.";
         return;
     }
 
@@ -487,13 +523,10 @@ async function displayUsers() {
         email.textContent = "E-pasts: " + user.email;
 
         const date = document.createElement("p");
-
-        if (user.created_at) {
-            date.textContent = "Reģistrācijas datums: " +
-                new Date(user.created_at).toLocaleString("lv-LV");
-        } else {
-            date.textContent = "Reģistrācijas datums nav norādīts";
-        }
+        date.textContent = user.created_at
+            ? "Reģistrācijas datums: " +
+              new Date(user.created_at).toLocaleString("lv-LV")
+            : "Reģistrācijas datums nav norādīts";
 
         div.appendChild(name);
         div.appendChild(email);
@@ -512,3 +545,4 @@ async function startApp() {
 
 // SĀKT BIBLIOTĒKU
 startApp();
+
